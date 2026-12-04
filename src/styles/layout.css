@@ -40,6 +40,15 @@ html[data-industry="3"] .hero-figure { background: color-mix(in oklch, var(--acc
 .form-grid { display: grid; gap: 13px; }
 .form-grid.compact { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .form-wide { grid-column: 1 / -1; }
+.section-gap { margin-top: 38px; }
+.instrument-list { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 10px; }
+.instrument-list li { display: grid; gap: 4px; padding: 11px 13px; border: 1px solid var(--line); background: var(--bg); }
+.instrument-list li p { margin: 2px 0 0; font-size: 13px; }
+.instrument-pick { display: flex; align-items: center; gap: 9px; }
+.instrument-pick strong { font: 600 14px var(--code); }
+.instrument-pick span { color: var(--muted); font-size: 13px; }
+.correction-notes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.correction-notes strong { margin-right: 8px; color: var(--fg); }
 .filters { display: grid; gap: 14px; grid-template-columns: 2fr minmax(130px,.8fr) auto; align-items: end; margin-bottom: 16px; }
 .table-scroll { overflow: auto; border: 1px solid var(--line); }
 .table-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
@@ -72,6 +81,15 @@ html[data-industry="3"] .hero-figure { background: color-mix(in oklch, var(--acc
   html[data-layout] .hero-copy { order: -2; padding: 27px 20px; }
   html[data-layout] .hero-figure { border-inline: 0; border-top: 1px solid var(--line); padding: 18px; }
   .page-heading { align-items: start; }
-  .filters { grid-template-columns: 1fr 1fr; }
+  .section-gap { margin-top: 38px; }
+.instrument-list { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 10px; }
+.instrument-list li { display: grid; gap: 4px; padding: 11px 13px; border: 1px solid var(--line); background: var(--bg); }
+.instrument-list li p { margin: 2px 0 0; font-size: 13px; }
+.instrument-pick { display: flex; align-items: center; gap: 9px; }
+.instrument-pick strong { font: 600 14px var(--code); }
+.instrument-pick span { color: var(--muted); font-size: 13px; }
+.correction-notes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.correction-notes strong { margin-right: 8px; color: var(--fg); }
+.filters { grid-template-columns: 1fr 1fr; }
   .filters small { grid-column: 1 / -1; }
 }

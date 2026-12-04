@@ -26,11 +26,12 @@ function choose(id: string) {
       <div class="result-stack">
         <section class="panel"><h2>演算历史</h2><div class="run-list">
           <button v-for="row in app.state.runs" :key="row.id" class="run-choice" :aria-pressed="run.id === row.id" @click="choose(row.id)">
-            <strong>{{ row.scenario }}</strong><small>{{ rowTime(row.at) }} · {{ row.inputs.length }} 条输入</small>
+            <strong>{{ row.scenario }}</strong><small>{{ rowTime(row.at) }} · {{ row.inputs.length }} 条输入 · {{ row.basis === 'corrected' ? '校正值' : '原值' }}</small>
           </button>
         </div></section>
         <section class="panel">
           <div class="actions"><h2>交接凭证</h2><StatusPill :tone="signed ? 'good' : 'neutral'">{{ signed ? '已签发' : '待签发' }}</StatusPill></div>
+          <p>本份演算按{{ run.basis === 'corrected' ? '校正值' : '原始读数' }}排班{{ run.basis === 'corrected' && run.instruments?.length ? '，校正仪器：' + run.instruments.map(item => item.id).join('、') : '' }}。</p>
           <p v-if="signed" class="signed-note">{{ signed.note }}<br /><small>{{ rowTime(signed.at) }}</small></p>
           <label v-else class="field"><span>交接说明</span><textarea v-model="note" rows="3" :disabled="app.state.role !== 'reviewer'" /></label>
           <div class="actions action-row">

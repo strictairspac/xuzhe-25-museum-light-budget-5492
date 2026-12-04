@@ -14,6 +14,7 @@ const values = ref({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
 const run = computed(() => app.state.runs[0])
+const corrected = computed(() => Boolean(app.state.correction.active))
 function choose(index: number) {
   scenarioIndex.value = index
   values.value = { ...scenarios[index].values }
@@ -30,10 +31,14 @@ function submit() {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。" />
+    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。">
+      <StatusPill :tone="corrected ? 'good' : 'neutral'">{{ corrected ? '照度计校正已生效' : '暂用原始读数' }}</StatusPill>
+    </SectionHead>
     <div class="work-grid">
       <form class="panel" novalidate @submit.prevent="submit">
-        <h2>演算方案</h2><ScenarioPicker :active="scenarioIndex" @choose="choose" />
+        <h2>演算方案</h2>
+        <p class="muted">复核前按原值排班；{{ corrected ? '校正已生效，本次排班使用校正值。' : '照度计校正确认后，下一次排班才切换到校正值。' }}</p>
+        <ScenarioPicker :active="scenarioIndex" @choose="choose" />
         <div class="form-grid compact">
           <FieldInput v-for="field in controls" :key="field.key" :field="field" :value="values[field.key] ?? ''"
             @change="values[field.key] = $event" />

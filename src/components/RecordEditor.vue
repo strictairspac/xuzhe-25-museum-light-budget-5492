@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { fields } from '../domain/records'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { fieldsFor } from '../domain/records'
 import type { Item } from '../core/types'
 import FieldInput from './FieldInput.vue'
 
 const props = defineProps<{ source: Item; onSave: (item: Item) => string; onRemove: (id: string) => string }>()
 const emit = defineEmits<{ close: [] }>()
 const item = ref({ ...props.source, values: { ...props.source.values } })
+const visibleFields = computed(() => fieldsFor(item.value.values.kind))
 const confirm = ref(false)
 const error = ref('')
 const dialog = ref<HTMLElement>()
@@ -27,9 +28,10 @@ function finish(message: string) {
     <section ref="dialog" class="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
       <div class="editor-title"><h2 id="editor-heading">{{ source.id ? '编辑记录' : '新增记录' }}</h2><AppButton @click="$emit('close')">关闭</AppButton></div>
       <form class="form-grid" novalidate @submit.prevent="finish(onSave(item))">
+        <p class="muted">{{ item.values.kind === '照度时段' ? '测光记录请填写测量日期与照度计编号；无编号的旧记录会标待核。' : '藏品记录填写协议上限与已用曝量，供排班扣除。' }}</p>
         <label class="field"><span>记录名称</span><input v-model="item.name" /></label>
         <label class="field"><span>记录分组</span><input v-model="item.group" /></label>
-        <div class="form-grid compact"><FieldInput v-for="field in fields" :key="field.key" :field="field"
+        <div class="form-grid compact"><FieldInput v-for="field in visibleFields" :key="field.key" :field="field"
           :value="item.values[field.key] ?? ''" @change="item.values[field.key] = $event" /></div>
         <label class="field"><span>备注</span><textarea v-model="item.note" rows="2" /></label>
         <p v-if="error" class="feedback" role="alert">{{ error }}</p>

@@ -9,6 +9,7 @@ import { useWorkspace, workspace } from '../store'
 import SectionHead from '../components/SectionHead.vue'
 import RecordTable from '../components/RecordTable.vue'
 import RecordEditor from '../components/RecordEditor.vue'
+import CorrectionPanel from '../components/CorrectionPanel.vue'
 
 const app = useWorkspace()
 const query = ref('')
@@ -20,8 +21,11 @@ const visible = computed(() => matchingRecords(app.state.items, query.value, gro
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[1]" hint="筛选本批资料。演算可直接引用这里的记录。">
-      <AppButton v-if="editable" primary @click="edited = emptyRecord(fields)">新增记录</AppButton>
+    <SectionHead :title="meta.modules[1]" hint="筛选本批资料；测光记录需填写仪器编号与测量日期才能参与校正。演算可直接引用这里的记录。">
+      <div class="actions">
+        <AppButton v-if="editable" primary @click="edited = emptyRecord(fields, '藏品')">新增藏品</AppButton>
+        <AppButton v-if="editable" @click="edited = emptyRecord(fields, '照度时段')">新增测光</AppButton>
+      </div>
     </SectionHead>
     <section class="panel">
       <div class="filters">
@@ -34,5 +38,7 @@ const visible = computed(() => matchingRecords(app.state.items, query.value, gro
       <RecordTable :items="visible" :fields="fields" :editable="editable" @edit="edited = $event" />
     </section>
     <RecordEditor v-if="edited && editable" :source="edited" :on-save="workspace.save" :on-remove="workspace.remove" @close="edited = undefined" />
+    <SectionHead class="section-gap" :title="'照度计登记与校正'" hint="登记送检照度计和故障区间，为测光记录补上仪器编号与测量日期；按系数试算，复核后切换排班口径。" />
+    <CorrectionPanel />
   </main>
 </template>

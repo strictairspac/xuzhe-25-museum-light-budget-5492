@@ -1,4 +1,5 @@
 import { meta } from './workspace'
+import { seedInstruments } from '../domain/instruments'
 import type { State } from './types'
 
 const key = meta.slug + ':workspace:v1'
@@ -8,6 +9,8 @@ export function readState(): State | undefined {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
     if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
+    if (!Array.isArray(data.instruments)) data.instruments = structuredClone(seedInstruments)
+    if (!data.correction || typeof data.correction !== 'object') data.correction = {}
     return data
   } catch {
     return undefined

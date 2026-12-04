@@ -7,7 +7,11 @@ import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel.vue'
 
 const app = useWorkspace()
-const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values))
+const current = computed(() => {
+  const active = app.state.correction.active
+  return app.state.runs[0]?.result
+    ?? (active ? evaluate(app.state.items, scenarios[0].values, 'corrected', active.instruments) : evaluate(app.state.items, scenarios[0].values))
+})
 </script>
 
 <template>

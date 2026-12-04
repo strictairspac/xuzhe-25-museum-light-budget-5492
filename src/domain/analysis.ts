@@ -1,4 +1,5 @@
-import type { Item, Parameters, Result } from '../core/types'
+import type { Instrument, Item, Parameters, Result } from '../core/types'
+import { scheduledDose } from './correction'
 
 function numeric(value: unknown, max: number) {
   const num = Number(value)
@@ -6,10 +7,12 @@ function numeric(value: unknown, max: number) {
 }
 
 const time = (item: Item, field: 'start' | 'end') => numeric(item.values[field], 1440)
-const dose = (item: Item) => (time(item, 'end') - time(item, 'start')) * (numeric(item.values.startLux, 300) + numeric(item.values.endLux, 300)) / 120
 const round = (number: number) => Number(number.toFixed(1))
 
-export function evaluate(items: Item[], parameters: Parameters): Result {
+export type Basis = 'raw' | 'corrected'
+
+export function evaluate(items: Item[], parameters: Parameters, basis: Basis = 'raw', instruments: Instrument[] = []): Result {
+  const dose = (item: Item) => scheduledDose(item, basis, instruments)
   const days = Math.floor(numeric(parameters.days, 180))
   const lighting = numeric(parameters.lighting, 250) / 100
   const extraMinutes = numeric(parameters.extraMinutes, 1440)
@@ -78,9 +81,10 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
     })
     marks.push({ label: item.name, value: round(rowDose), limit: round(budget), group: place })
   }
+  const basisNote = basis === 'corrected' ? '已按照度计校正系数折算测光读数。' : '排班暂用原始读数，确认校正后才切换。'
   return {
     headline: !objects.length ? '先登记借展藏品' : pending ? `${pending} 件待核对测光` : reduced ? `${reduced} 件需减少展日` : '原件均已排足展日',
-    summary: `每柜排期 ${days} 日，保留 ${round(reserve * 100)}% 协议额度，未测时间留待灯务复核。`,
+    summary: `每柜排期 ${days} 日，保留 ${round(reserve * 100)}% 协议额度，${basisNote}未测时间留待灯务复核。`,
     metrics: [
       { label: '已排陈列', value: `${scheduled} 日`, detail: '各柜原件展日合计' },
       { label: '有测光数据', value: `${exposure.size} / ${cases.length}`, detail: '通过时段校核的展柜数' },
